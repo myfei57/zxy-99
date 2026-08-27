@@ -30,14 +30,15 @@ func (m *Manager) StartAeration(tankCode string, reading float64, fans *blower.B
 		return Probe{}, err
 	}
 	probe.Current = reading
+	// 读数必须先落盘，鼓风机才允许提频；这样重启后也只按最新落盘的读数继续运行。
+	if err := m.Persist(probe); err != nil {
+		return Probe{}, err
+	}
 	freq, err := fans.FrequencyForDO(probe.BlowerCode, probe.Target)
 	if err != nil {
 		return Probe{}, err
 	}
 	if err := fans.Ramp(probe.BlowerCode, freq); err != nil {
-		return Probe{}, err
-	}
-	if err := m.Persist(probe); err != nil {
 		return Probe{}, err
 	}
 	return probe, nil
