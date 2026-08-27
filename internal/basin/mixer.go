@@ -5,6 +5,7 @@ func (m *Manager) MixerStart(code string) error {
 	if err != nil {
 		return err
 	}
+	basin.MixerRunning = true
 	return m.st.PutJSON("basin:basin:"+code, basin)
 }
 
