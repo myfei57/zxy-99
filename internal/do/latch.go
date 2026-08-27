@@ -15,8 +15,18 @@ func (m *Manager) Latch(tankCode string, fans *blower.Blower) error {
 }
 
 func (m *Manager) ResetLatch(tankCode string, fans *blower.Blower) error {
-	_, err := m.Probe(tankCode)
-	return err
+	probe, err := m.Probe(tankCode)
+	if err != nil {
+		return err
+	}
+	if !probe.Latched {
+		return nil
+	}
+	probe.Latched = false
+	if err := m.Persist(probe); err != nil {
+		return err
+	}
+	return fans.Release(probe.BlowerCode)
 }
 
 func (m *Manager) Latched(tankCode string) (bool, error) {

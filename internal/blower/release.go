@@ -8,5 +8,6 @@ func (b *Blower) Release(code string) error {
 	if !fan.Latched {
 		return nil
 	}
+	fan.Latched = false
 	return b.st.PutJSON("blower:fan:"+code, fan)
 }
