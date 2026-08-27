@@ -5,6 +5,7 @@ func (m *Manager) Stop(code string) error {
 	if err != nil {
 		return err
 	}
+	pump.Running = false
 	return m.st.PutJSON("returnpump:pump:"+code, pump)
 }
 

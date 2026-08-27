@@ -5,6 +5,9 @@ func (m *Manager) ValveOpen(code string) error {
 	if err != nil {
 		return err
 	}
+	if err := m.requirePumpStopped(unit); err != nil {
+		return err
+	}
 	unit.ValveOpen = true
 	return m.st.PutJSON("sludge:unit:"+code, unit)
 }
